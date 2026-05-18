@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>箭头消除游戏</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <div class="score-panel">
+                <div class="score-item">
+                    <span>分数</span>
+                    <span id="score">0</span>
+                </div>
+                <div class="score-item">
+                    <span>关卡</span>
+                    <span id="level">1</span>
+                </div>
+                <div class="score-item">
+                    <span>目标</span>
+                    <span id="target">100</span>
+                </div>
+            </div>
+            <button class="btn-icon" id="settingsBtn">⚙️</button>
+        </div>
+
+        <div class="game-area" id="gameArea">
+            <canvas id="gameCanvas"></canvas>
+        </div>
+
+        <div class="tools-panel">
+            <div class="tool-item" id="eraserTool" data-tool="eraser">
+                <div class="tool-icon">🧹</div>
+                <div class="tool-count" id="eraserCount">3</div>
+                <div class="tool-name">橡皮擦</div>
+            </div>
+            <div class="tool-item" id="wandTool" data-tool="wand">
+                <div class="tool-icon">🪄</div>
+                <div class="tool-count" id="wandCount">2</div>
+                <div class="tool-name">魔法棒</div>
+            </div>
+            <div class="tool-item" id="hintTool" data-tool="hint">
+                <div class="tool-icon">💡</div>
+                <div class="tool-count" id="hintCount">5</div>
+                <div class="tool-name">提示</div>
+            </div>
+        </div>
+
+        <div class="zoom-controls">
+            <button class="zoom-btn" id="zoomOut">-</button>
+            <span id="zoomLevel">100%</span>
+            <button class="zoom-btn" id="zoomIn">+</button>
+        </div>
+    </div>
+
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <h2>设置</h2>
+            <div class="setting-item">
+                <label>
+                    <span>音乐</span>
+                    <input type="checkbox" id="musicToggle" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <label>
+                    <span>音效</span>
+                    <input type="checkbox" id="soundToggle" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <label>
+                    <span>拖拽速度</span>
+                    <input type="range" id="dragSpeed" min="1" max="10" value="5">
+                    <span id="dragSpeedValue">5</span>
+                </label>
+            </div>
+            <button class="btn-primary" id="closeSettings">关闭</button>
+        </div>
+    </div>
+
+    <div class="modal" id="levelCompleteModal">
+        <div class="modal-content">
+            <h2>🎉 关卡完成！</h2>
+            <p>得分: <span id="levelScore">0</span></p>
+            <button class="btn-primary" id="nextLevelBtn">下一关</button>
+        </div>
+    </div>
+
+    <div class="modal" id="gameOverModal">
+        <div class="modal-content">
+            <h2>游戏结束</h2>
+            <p>最终得分: <span id="finalScore">0</span></p>
+            <button class="btn-primary" id="restartBtn">重新开始</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
