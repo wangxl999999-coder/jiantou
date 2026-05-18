@@ -179,7 +179,8 @@ class ArrowGame {
         this.arrows = [];
         const directions = ['up', 'down', 'left', 'right'];
         const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#ffeaa7', '#dfe6e9'];
-        const arrowCount = 12 + this.level * 3;
+        const neededPairs = Math.ceil(this.targetScore / 10) + 2;
+        const arrowCount = Math.max(12 + this.level * 3, neededPairs * 2);
         
         for (let i = 0; i < arrowCount; i++) {
             let x, y, overlap;
@@ -212,7 +213,7 @@ class ArrowGame {
             }
         }
         
-        this.ensureMatchablePair();
+        this.ensureEnoughMatchablePairs(neededPairs);
     }
     
     handleMouseDown(e) {
@@ -330,14 +331,20 @@ class ArrowGame {
     
     shuffleArrows() {
         this.showShuffleMessage();
-        const remainingArrows = [...this.arrows];
+        const remainingCount = this.arrows.length;
         this.arrows = [];
         
         setTimeout(() => {
             const directions = ['up', 'down', 'left', 'right'];
             const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#ffeaa7', '#dfe6e9'];
             
-            for (const oldArrow of remainingArrows) {
+            const neededScore = this.targetScore - this.score;
+            const neededPairs = Math.ceil(neededScore / 10);
+            const neededArrows = Math.max(2, neededPairs * 2, remainingCount);
+            
+            const arrowCount = Math.max(neededArrows, 6);
+            
+            for (let i = 0; i < arrowCount; i++) {
                 let x, y, overlap;
                 let attempts = 0;
                 
@@ -368,26 +375,30 @@ class ArrowGame {
                 }
             }
             
-            this.ensureMatchablePair();
+            this.ensureEnoughMatchablePairs(neededPairs);
             this.playSound('tool');
         }, 500);
     }
     
-    ensureMatchablePair() {
-        const matchable = this.findMatchableArrows();
-        if (matchable.length === 0 && this.arrows.length >= 2) {
-            const directions = ['up', 'down', 'left', 'right'];
-            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#ffeaa7', '#dfe6e9'];
+    ensureEnoughMatchablePairs(neededPairs) {
+        const directions = ['up', 'down', 'left', 'right'];
+        const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#ffeaa7', '#dfe6e9'];
+        
+        for (let pairIndex = 0; pairIndex < neededPairs; pairIndex++) {
+            const arrow1Index = pairIndex * 2;
+            const arrow2Index = pairIndex * 2 + 1;
             
-            const color = colors[Math.floor(Math.random() * colors.length)];
-            const dirIndex = Math.floor(Math.random() * directions.length);
+            if (arrow2Index >= this.arrows.length) break;
+            
+            const color = colors[pairIndex % colors.length];
+            const dirIndex = pairIndex % directions.length;
             const dir1 = directions[dirIndex];
             const dir2 = this.getOppositeDirection(dir1);
             
-            this.arrows[0].color = color;
-            this.arrows[0].direction = dir1;
-            this.arrows[1].color = color;
-            this.arrows[1].direction = dir2;
+            this.arrows[arrow1Index].color = color;
+            this.arrows[arrow1Index].direction = dir1;
+            this.arrows[arrow2Index].color = color;
+            this.arrows[arrow2Index].direction = dir2;
         }
     }
     
@@ -469,18 +480,13 @@ class ArrowGame {
             return;
         }
         
-        const matchableArrows = this.findMatchableArrows();
         let removed = 0;
         
         for (let i = 0; i < 3 && this.arrows.length > 0; i++) {
-            if (matchableArrows.length > 0) {
-                const randomIndex = Math.floor(Math.random() * matchableArrows.length);
-                const arrow = matchableArrows[randomIndex];
-                this.removeArrow(arrow);
-                matchableArrows.splice(randomIndex, 1);
-                this.score += 5;
-                removed++;
-            }
+            const randomIndex = Math.floor(Math.random() * this.arrows.length);
+            this.removeArrow(this.arrows[randomIndex]);
+            this.score += 5;
+            removed++;
         }
         
         if (removed > 0) {
